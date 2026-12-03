@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akash Store | Online Shopping</title>
+<style>
+:root{--blue:#1769e0;--navy:#12345b;--bg:#f4f7fb;--ink:#172033}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,"Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#fff;position:sticky;top:0;z-index:5;box-shadow:0 2px 10px #15294a12}
+.top{max-width:1100px;margin:auto;padding:14px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-size:24px;font-weight:800;color:var(--blue);white-space:nowrap}.logo span{color:#ff9f1c}
+.search{flex:1;min-width:180px;display:flex}.search input{width:100%;padding:12px;border:1px solid #d7deea;border-radius:9px 0 0 9px;font-size:15px}.search button,.primary{border:0;background:var(--blue);color:white;padding:12px 16px;border-radius:0 9px 9px 0;font-weight:bold}
+.cart{background:#edf4ff;border:0;color:var(--navy);padding:11px 14px;border-radius:9px;font-weight:bold}
+nav{display:flex;gap:8px;overflow:auto;padding:0 18px 12px;max-width:1100px;margin:auto}nav button{border:0;background:#f0f4fa;padding:9px 14px;border-radius:20px;white-space:nowrap;color:#34445c}
+.hero{max-width:1064px;margin:20px auto;background:linear-gradient(115deg,#12345b,#1769e0);color:white;border-radius:18px;padding:30px 26px;display:flex;justify-content:space-between;align-items:center;gap:20px}
+.hero h1{font-size:clamp(26px,5vw,42px);margin:0 0 10px}.hero p{margin:0;color:#e4efff;line-height:1.5}.hero .tag{font-size:60px}
+main{max-width:1064px;margin:auto;padding:0 18px 40px}.section-head{display:flex;justify-content:space-between;align-items:center;margin:24px 0 14px}.section-head h2{font-size:21px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px}
+.card{background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 12px #12294a0b;display:flex;flex-direction:column;min-height:230px}
+.pic{height:110px;border-radius:10px;background:#f2f6fc;display:grid;place-items:center;font-size:52px;margin-bottom:12px}
+.card h3{font-size:15px;margin:0 0 7px}.price{font-weight:800;color:#12345b;margin-bottom:10px}.card button{margin-top:auto;border:0;background:#1769e0;color:#fff;padding:10px;border-radius:8px;font-weight:bold}
+.note{font-size:12px;color:#69778d;line-height:1.5;margin-top:20px}
+footer{text-align:center;padding:22px;background:#102c4e;color:#e8f1ff;font-size:13px}
+.overlay{position:fixed;inset:0;background:#08182b66;display:none;z-index:10}.drawer{position:absolute;right:0;top:0;height:100%;width:min(390px,92vw);background:#fff;padding:20px;overflow:auto}.drawer h2{margin-top:0}.close{float:right;border:0;background:#edf2f8;padding:8px 11px;border-radius:8px}.cartline{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #e7ebf2}.total{font-size:18px;font-weight:bold;margin:18px 0}.empty{color:#6b778a;padding:18px 0}
+@media(max-width:600px){.hero{margin:14px 12px;padding:22px 18px}.hero .tag{font-size:42px}main{padding:0 12px 30px}.top{gap:10px}.logo{font-size:21px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div class="logo">Akash <span>Store</span></div>
+  <div class="search"><input id="search" placeholder="सामान खोजें..." aria-label="सामान खोजें"><button onclick="render()">खोजें</button></div>
+  <button class="cart" onclick="openCart()">🛒 Cart (<span id="count">0</span>)</button>
+ </div>
+ <nav id="categories"></nav>
+</header>
+<section class="hero">
+ <div><h1>Akash Store में आपका स्वागत है!</h1><p>हर दिन की जरूरत का सामान, एक ही जगह।<br>अपनी पसंद का सामान खोजें और कार्ट में जोड़ें।</p></div>
+ <div class="tag">🛍️</div>
+</section>
+<main>
+ <div class="section-head"><h2 id="heading">लोकप्रिय सामान</h2><span id="shown" style="font-size:13px;color:#718096"></span></div>
+ <div class="grid" id="products"></div>
+ <p class="note">यह मुफ्त डेमो स्टोर है। अभी इसमें नमूना प्रोडक्ट और स्थानीय कार्ट काम करते हैं। असली ऑर्डर, ऑनलाइन पेमेंट, लॉगिन और डिलीवरी शुरू करने से पहले सुरक्षित बैकएंड, पेमेंट गेटवे और कानूनी/व्यावसायिक सेटअप जोड़ना होगा।</p>
+</main>
+<footer>© 2026 Akash Store · आपका अपना ऑनलाइन स्टोर</footer>
+<div class="overlay" id="overlay" onclick="if(event.target.id==='overlay')closeCart()">
+ <div class="drawer"><button class="close" onclick="closeCart()">बंद करें ✕</button><h2>आपका कार्ट</h2><div id="cartItems"></div><div class="total" id="total"></div><button class="primary" style="width:100%;border-radius:9px" onclick="alert('यह डेमो है। असली ऑर्डर सुविधा अभी चालू नहीं है।')">ऑर्डर जारी रखें</button></div>
+</div>
+<script>
+const products=[
+ {id:1,n:"स्मार्टफोन",c:"मोबाइल",p:8999,e:"📱"},{id:2,n:"वायरलेस हेडफोन",c:"इलेक्ट्रॉनिक्स",p:1299,e:"🎧"},
+ {id:3,n:"स्मार्ट वॉच",c:"इलेक्ट्रॉनिक्स",p:1799,e:"⌚"},{id:4,n:"टी-शर्ट",c:"फैशन",p:499,e:"👕"},
+ {id:5,n:"स्पोर्ट्स शूज़",c:"फैशन",p:1499,e:"👟"},{id:6,n:"बैकपैक",c:"फैशन",p:799,e:"🎒"},
+ {id:7,n:"मिक्सर ग्राइंडर",c:"घर और किचन",p:2499,e:"🥣"},{id:8,n:"टेबल लैंप",c:"घर और किचन",p:599,e:"💡"},
+ {id:9,n:"स्किन केयर किट",c:"ब्यूटी",p:699,e:"🧴"},{id:10,n:"खिलौना कार",c:"खिलौने",p:299,e:"🚗"},
+ {id:11,n:"नोटबुक सेट",c:"स्टेशनरी",p:199,e:"📚"},{id:12,n:"क्रिकेट बैट",c:"स्पोर्ट्स",p:999,e:"🏏"}
+];
+let category="सभी",cart={};
+const cats=["सभी","मोबाइल","इलेक्ट्रॉनिक्स","फैशन","घर और किचन","ब्यूटी","खिलौने","स्टेशनरी","स्पोर्ट्स"];
+document.getElementById("categories").innerHTML=cats.map(c=>`<button onclick="setCategory('${c}')">${c}</button>`).join("");
+function setCategory(c){category=c;document.getElementById("heading").textContent=c==="सभी"?"लोकप्रिय सामान":c;render()}
+function render(){
+ const q=document.getElementById("search").value.trim().toLowerCase();
+ const list=products.filter(x=>(category==="सभी"||x.c===category)&&x.n.toLowerCase().includes(q));
+ document.getElementById("shown").textContent=list.length+" सामान";
+ document.getElementById("products").innerHTML=list.length?list.map(x=>`<article class="card"><div class="pic">${x.e}</div><h3>${x.n}</h3><div class="price">₹${x.p.toLocaleString("en-IN")}</div><button onclick="add(${x.id})">कार्ट में जोड़ें</button></article>`).join(""):'<p>कोई सामान नहीं मिला। दूसरा नाम खोजें।</p>';
+}
+function add(id){cart[id]=(cart[id]||0)+1;updateCount()}
+function updateCount(){document.getElementById("count").textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
+function openCart(){document.getElementById("overlay").style.display="block";let entries=Object.entries(cart);let total=0;document.getElementById("cartItems").innerHTML=entries.length?entries.map(([id,qty])=>{let p=products.find(x=>x.id==id);total+=p.p*qty;return `<div class="cartline"><span>${p.e} ${p.n} × ${qty}</span><b>₹${(p.p*qty).toLocaleString("en-IN")}</b></div>`}).join(""):'<div class="empty">आपका कार्ट अभी खाली है।</div>';document.getElementById("total").textContent="कुल: ₹"+total.toLocaleString("en-IN")}
+function closeCart(){document.getElementById("overlay").style.display="none"}
+render();
+</script>
+</body>
+</html>
